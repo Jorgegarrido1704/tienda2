@@ -37,7 +37,7 @@ class AbonoController extends Controller
 
     public function store(Request $request)
     {
-        //
+
         $datosAbonos = $request->all();
         $abono = new abono;
         $abono->fechab = $datosAbonos['fechaAbono'];
@@ -45,15 +45,14 @@ class AbonoController extends Controller
         $abono->client = $datosAbonos['cliente'];
         $abono->abono = $datosAbonos['abono'];
         $abono->noRec = $datosAbonos['numRec'];
-        if ($abono->save()) {
-            venta::where('cuenta', $datosAbonos['cuenta'])
-                ->update(['saldo' => $datosAbonos['restoCuenta']]);
+        $abono->save();
+        $totalAbonos = abono::where('cuenta', $datosAbonos['cuenta'])->sum('abono');
+        $venta = venta::where('cuenta', $datosAbonos['cuenta'])->first();
+        $venta->saldo = $venta->precio - ($totalAbonos + $venta->enganche);
+        $venta->save();
 
-            return redirect()->route('abono.index', ['cuenta' => $datosAbonos['cuenta']])->with('success', 'Abono registrado correctamente.');
+        return redirect()->route('abono.index', ['cuenta' => $datosAbonos['cuenta']])->with('success', 'Abono registrado correctamente.');
 
-        } else {
-            return redirect()->route('abono.index', ['cuenta' => $datosAbonos['cuenta']])->with('error', 'Error al registrar el abono.');
-        }
     }
 
     public function editarAbono(Request $request)
