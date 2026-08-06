@@ -7,6 +7,7 @@ use App\Models\personal;
 use App\Models\venta;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\ensal;
 
 class reportesController extends Controller
 {
@@ -23,13 +24,41 @@ class reportesController extends Controller
         $fecha_inicio = $request->input('fecha_inicio');
         $fecha_fin = $request->input('fecha_fin');
         $tipo_reporte = $request->input('tipo_reporte');
+        $datos = [];
         if ($tipo_reporte == 'ventas') {
-            $ventas = venta::whereBetween('fecha', [$fecha_inicio, $fecha_fin])->get();
-
-        } elseif ($tipo_reporte == 'inventario') {
-            // Generar reporte de inventario
+            $ventas = venta::select('cuenta', 'cliente', 'fecha', 'precio','enganche', 'saldo')->whereBetween('fecha', [$fecha_inicio, $fecha_fin])->orderBy('cuenta', 'DESC')->get();
+            $headers = ['Cuenta', 'Cliente', 'Fecha', 'Precio Inicial','Enganche', 'Saldo'];
+            $datos['headers'] = $headers;
+            $datos['rows'] = $ventas->toArray();
+        }elseif ($tipo_reporte == 'entradas_salidas') {
+            $ensal=ensal::select('fecha', 'producto', 'cantidad', 'concepto', 'cuenta')->whereBetween('fecha', [$fecha_inicio, $fecha_fin])->orderBy('id', 'DESC')->get();
+            $headers = ['Fecha', 'Producto', 'Cantidad', 'Concepto', 'Cuenta'];
+            $datos['headers'] = $headers;
+            $datos['rows'] = $ensal->toArray();
+        }else if ($tipo_reporte == 'cobradores') {
+           $ventas = venta::select('cobrador','cuenta', 'cliente', 'fecha', 'precio', 'saldo')->whereBetween('fecha', [$fecha_inicio, $fecha_fin])->orderBy('cobrador', 'DESC')->get();
+            $headers = ['Cobrador','Cuenta', 'Cliente', 'Fecha', 'Precio Inicial', 'Saldo'];
+            $datos['headers'] = $headers;
+            $datos['rows'] = $ventas->toArray();
+        } else if ($tipo_reporte == 'vendedores') {
+           $ventas = venta::select('vendedor','cuenta', 'cliente', 'fecha', 'precio', 'saldo')->whereBetween('fecha', [$fecha_inicio, $fecha_fin])->orderBy('vendedor', 'DESC')->get();
+            $headers = ['Vendedor','Cuenta', 'Cliente', 'Fecha', 'Precio Inicial', 'Saldo'];
+            $datos['headers'] = $headers;
+            $datos['rows'] = $ventas->toArray();
+        } else if ($tipo_reporte == 'promotores') {
+           $ventas = venta::select('promotor','cuenta', 'cliente', 'promotor', 'precio', 'saldo')->whereBetween('fecha', [$fecha_inicio, $fecha_fin])->orderBy('promotor', 'DESC')->get();
+            $headers = ['Promotor','Cuenta', 'Cliente', 'Fecha', 'Precio Inicial', 'Saldo'];
+            $datos['headers'] = $headers;
+            $datos['rows'] = $ventas->toArray();
+        } else if ($tipo_reporte == 'clientes') {
+           $ventas = venta::select('cuenta', 'cliente', 'fecha', 'precio','enganche', 'saldo')->whereBetween('fecha', [$fecha_inicio, $fecha_fin])->orderBy('cliente', 'DESC')->get();
+            $headers = ['Cuenta', 'Cliente', 'Fecha', 'Precio Inicial','Enganche', 'Saldo'];
+            $datos['headers'] = $headers;
+            $datos['rows'] = $ventas->toArray();
+        } else {
+            // Lógica para otros tipos de reportes
         }
-
+        return view('reportes.reportes', ['datos' => $datos]);
     }
 
     public function exportVentas()

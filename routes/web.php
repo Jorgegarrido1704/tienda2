@@ -50,7 +50,7 @@ Route::controller(InventarioController::class)->group(function () {
 });
 Route::controller(reportesController::class)->group(function () {
     Route::get('/reportes', 'index')->name('reportes.index');
-    Route::post('/reportes/generar', 'generar')->name('reportes.generar');
+    Route::GET('/reportes/generar', 'generar')->name('reportes.generar');
     Route::get('/ventas/export', 'exportVentas')->name('reportes.exportVentas');
     Route::get('/inventario/export', 'exportInventario')->name('reportes.exportInventario');
     Route::get('/reportes/comisiones', 'comisiones')->name('reportes.comisiones');

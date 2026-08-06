@@ -3,7 +3,7 @@
 @section('contenido')
     <div class="d-sm-flex align-items-center justify-content-between mb-4"> </div>
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">Filtros de Reportes</h6>
@@ -22,7 +22,7 @@
                             <label for="tipo_reporte">Tipo de Reporte</label>
                             <select class="form-control" id="tipo_reporte" name="tipo_reporte">
                                 <option value="ventas">Ventas</option>
-                                <option value="inventario">Inventario</option>
+                                <option value="entradas_salidas">Entradas y salidas</option>
                                 <option value="clientes">Clientes</option>
                                 <option value="cobradores">Cobradores</option>
                                 <option value="vendedores">Vendedores</option>
@@ -34,21 +34,17 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
+
+        <div class="col-md-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">Resultados del Reporte</h6>
                 </div>
                 <div class="card-body">
-                   <button><a href="{{ route('reportes.exportVentas') }}" class="btn btn-success">Exportar Ventas por Ruta</a></button>
+                    <button><a href="{{ route('reportes.exportVentas') }}" class="btn btn-success">Exportar Ventas por
+                            Ruta</a></button>
                 </div>
             </div>
         </div>
     </div>
-
-
-
-
 @endsection
