@@ -8,6 +8,7 @@ use App\Models\venta;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ensal;
+use App\Models\inventario;
 
 class reportesController extends Controller
 {
@@ -81,5 +82,75 @@ class reportesController extends Controller
         return view('reportes.comisiones', ['empleados' => $empleados]);
     }
 
-    public function reporteComisiones() {}
+
+
+   public function reporteComisiones()
+{
+    $fecha_inicio = request()->input('fecha_inicio');
+    $fecha_fin = request()->input('fecha_fin');
+    $empleado = request()->input('empleado');
+
+    $comisiones = [
+        'vendedor' => [],
+        'promotor' => [],
+    ];
+
+    $ventas = venta::select('cuenta','articulo', 'fecha', 'vendedor', 'promotor')
+        ->whereBetween('fecha', [$fecha_inicio, $fecha_fin])
+        ->where(function ($query) use ($empleado) {
+            $query->where('vendedor', $empleado)
+                  ->orWhere('promotor', $empleado);
+        })
+        ->get();
+
+    foreach ($ventas as $venta) {
+        // Determinar el rol con el que participó el empleado en ESTA venta
+        $rol = null;
+        if ($venta->vendedor == $empleado) {
+            $rol = 'vendedor';
+        } elseif ($venta->promotor == $empleado) {
+            $rol = 'promotor';
+        }
+
+        if (!$rol) {
+            continue; // por seguridad, si no aplica a ningún rol, se salta
+        }
+
+        $articulo = $venta->articulo;
+        $articulos = strpos($articulo, ',') !== false
+            ? explode(',', $articulo)
+            : [$articulo];
+
+        foreach ($articulos as $art) {
+            $art = trim($art);
+
+           $inventario = inventario::select('CONTADO')
+    ->where('product', 'like', '%' . $art . '%')
+    ->first();
+
+        if ($inventario) {
+            $comisiones[$rol][] = [
+                 'fecha' => $venta->fecha,
+                'articulo' => $art,
+                'precio' => $inventario->CONTADO,
+                'cuenta' => $venta->cuenta,
+                'comision' => $rol == 'vendedor'
+                    ? Round(0.08 * $inventario->CONTADO, 2)
+                    : Round(($inventario->CONTADO - ($inventario->CONTADO * 0.08)) * 0.05, 2),
+
+            ];
+        }
+        }
+    }
+    return response()->json([
+        'vendedor' => [
+            'items' => $comisiones['vendedor'],
+            'total' => array_sum(array_column($comisiones['vendedor'], 'comision')),
+        ],
+        'promotor' => [
+            'items' => $comisiones['promotor'],
+            'total' => array_sum(array_column($comisiones['promotor'], 'comision')),
+        ],
+    ]);
+}
 }
