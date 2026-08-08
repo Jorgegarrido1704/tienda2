@@ -82,8 +82,10 @@ function cantidad() {
 // la lista de productos de esa categoría, selecciona el artículo
 // guardado y calcula su precio.
 async function prefillRow(index, articuloName) {
+    articuloName = articuloName.trim(); 
     try {
         const catUrl = `${ROUTES.getArticleCategory}?articulo=${encodeURIComponent(articuloName)}`;
+
         const catResp = await fetch(catUrl);
 
         if (!catResp.ok) {

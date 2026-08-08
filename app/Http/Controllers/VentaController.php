@@ -167,10 +167,10 @@ class VentaController extends Controller
         ]);
 
         if (strpos($data['arts'], ',') !== false) {
-            $articulos = explode(',', $data['arts']);
+            $articulos = array_map('trim', explode(',', $data['arts']));
             array_unshift($articulos, '');
         } else {
-            $articulos = ['', $data['arts']];
+            $articulos = ['', trim($data['arts'])];
         }
         for ($i = 1; $i < count($articulos); $i++) {
             ensal::insert([
@@ -252,11 +252,9 @@ class VentaController extends Controller
             }
         }
 
-        // Convertimos el string de artículos guardados en un array de PHP
-        // Si no hay artículos, dejamos un array vacío
         $articulosArray = [];
         if (! empty($venta->articulo)) {
-            $articulosArray = explode(',', $venta->articulo);
+            $articulosArray = array_map('trim', explode(',', $venta->articulo));
         }
 
         return view('cliente.editarCliente', [
@@ -275,6 +273,9 @@ class VentaController extends Controller
         $cuenta = $data['cuenta'];
 
         $venta = Venta::where('cuenta', $cuenta)->firstOrFail();
+        $abonos = Abono::selectRAW('SUM(abono) as abono')->where('cuenta', $cuenta)->first();
+        $saldoAbonos = $abonos->abono ?? 0;
+        $saldo = $data['sa'] - $saldoAbonos;
 
         // Actualizamos la venta principal
         $venta->update([
@@ -301,20 +302,17 @@ class VentaController extends Controller
             'articulo' => $data['arts'],       // <-- DESCOMENTADO (Viene del input hidden id="arts")
             'precio' => $data['pre'],          // <-- Cambiado a 'pre' para que coincida con el hidden
             'enganche' => $data['eng'],
-            'saldo' => $data['sa'],            // <-- Cambiado a 'sa' para que coincida con el hidden
+            'saldo' => $saldo,            // <-- Cambiado a 'sa' para que coincida con el hidden
             'estatus' => 'ACTIVO - EDITADO',
         ]);
 
-        // --- ACTUALIZACIÓN DE ENTRADAS/SALIDAS (ensal) ---
-        // 1. Borramos los registros anteriores de esta cuenta en ensal para no duplicar
         ensal::where('cuenta', $cuenta)->delete();
 
-        // 2. Insertamos los nuevos artículos seleccionados en la edición
         if (strpos($data['arts'], ',') !== false) {
-            $articulos = explode(',', $data['arts']);
+            $articulos = array_map('trim', explode(',', $data['arts']));
             array_unshift($articulos, '');
         } else {
-            $articulos = ['', $data['arts']];
+            $articulos = ['', trim($data['arts'])];
         }
 
         for ($i = 1; $i < count($articulos); $i++) {
