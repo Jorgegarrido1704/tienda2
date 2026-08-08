@@ -352,4 +352,12 @@ class VentaController extends Controller
 
         return redirect()->route('home.index');
     }
+
+    public function cancelarVenta($cuenta)
+    {
+        $venta = venta::where('cuenta', $cuenta)->firstOrFail();
+        $venta->update(['estatus' => 'CANCELADA']);
+
+        return redirect()->back()->with('success', 'La venta ha sido cancelada exitosamente.');
+    }
 }

@@ -10,7 +10,7 @@
             imprimirCliente: "{{ route('venta.imprimir', ['cuenta' => '__cuenta__']) }}",
             editarCliente: "{{ route('venta.EditarInformacion', ['cuenta' => '__cuenta__']) }}",
         };
-        var respuesta= {{ session('success') }}
+        var respuesta = {{ session('success') }}
         console.log(respuesta);
     </script>
     <script src="{{ asset('js/clientes.js') }}"></script>
@@ -36,10 +36,11 @@
                         <th>Cliente</th>
                         <th>Saldo</th>
                         <th>Fecha Ultimo Abono</th>
-                        <th></th>
+                        <th>Editar Venta</th>
+                        <th>Cancelar Venta</th>
                     </tr>
                 </thead>
-                <tbody >
+                <tbody>
 
                     @foreach ($ventas as $venta)
                         <tr>
@@ -54,7 +55,12 @@
 
                             </td>
                             <td><button type="button" class="btn btn-primary"><a class="btn btn-primary"
-                                        href="{{ route('venta.EditarInformacion', ['cuenta' => $venta->cuenta]) }}">Editar informacion de cliente</a></button>
+                                        href="{{ route('venta.EditarInformacion', ['cuenta' => $venta->cuenta]) }}">Editar
+                                        informacion de cliente</a></button>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-danger"
+                                    onclick="cancelarVenta('{{ $venta->cuenta }}')">Cancelar Venta</button>
                             </td>
                         </tr>
                     @endforeach
@@ -64,4 +70,12 @@
 
     </div>
     </div>
+    <script>
+        function cancelarVenta(cuenta) {
+            if (confirm('¿Está seguro de que desea cancelar la venta con cuenta ' + cuenta + '?')) {
+                window.location.href = "{{ route('venta.cancelar', ['cuenta' => '__cuenta__']) }}".replace('__cuenta__',
+                    cuenta);
+            }
+        }
+    </script>
 @endsection
