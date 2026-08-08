@@ -39,7 +39,7 @@
                     <select name="plazo" id="plazo" class="form-control" required>
                         <option value="{{ $venta->meses }}">{{ $venta->meses }}</option>
                         <option value="0">Contado</option>
-                        @for ($i = 1; $i <= 12; $i++)
+                        @for ($i = 1; $i <= 18; $i++)
                             <option value="{{ $i }}">{{ $i }}</option>
                         @endfor
                     </select>
