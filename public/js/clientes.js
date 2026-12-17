@@ -2,10 +2,12 @@ function informacionClientes(idVenta) {
     const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const cliente = document.getElementById('cliente').value;
     const numCuenta = document.getElementById('numCuenta').value;
+    const callCliente = document.getElementById('calleCliente').value;
+    const coloniaCliente = document.getElementById('coloniaCliente').value;
     //clean dataInHtml tbody
     const dataInHtml = document.getElementById('informacionClientes');
 
-    const url = `${ROUTES.verVentas}?cliente=${cliente}&numCuenta=${numCuenta}`;
+    const url = `${ROUTES.verVentas}?cliente=${cliente}&numCuenta=${numCuenta}&calle=${callCliente}&colonia=${coloniaCliente}`;
     fetch(url, {
        method: 'GET',
        headers: {
@@ -52,7 +54,7 @@ function informacionClientes(idVenta) {
                                         href="${editar}">Editar informacion de cliente</a></button>
                             </td>
                         </tr>
-                           
+
                         `;
                     }).join('')}
                 </tbody>

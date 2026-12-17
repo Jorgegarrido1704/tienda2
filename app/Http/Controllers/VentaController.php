@@ -204,28 +204,19 @@ class VentaController extends Controller
     {
         $cliente = $request->input('cliente');
         $numCuenta = $request->input('numCuenta');
-
-        $query = venta::query();
-
-        if (! empty($cliente)) {
-            $query->where('cliente', 'LIKE', "%$cliente%")
-                ->addSelect([
-                    'fechab' => abono::select('fechab')
-                        ->whereColumn('abonos.cuenta', 'ventas.cuenta')
-                        ->orderBy('fechab', 'desc')
-                        ->limit(1),
-                ]);
-        }
-
-        if (! empty($numCuenta)) {
-            $query->where('cuenta', '=', "$numCuenta")
-                ->addSelect([
-                    'fechab' => abono::select('fechab')
-                        ->whereColumn('abonos.cuenta', 'ventas.cuenta')
-                        ->orderBy('fechab', 'desc')
-                        ->limit(1),
-                ]);
-        }
+        $calle = $request->input('calle');
+        $colonia = $request->input('colonia');
+        $query = venta::query()
+            ->addSelect([
+                'fechab' => abono::select('fechab')
+                    ->whereColumn('abonos.cuenta', 'ventas.cuenta')
+                    ->orderBy('fechab', 'desc')
+                    ->limit(1),
+            ])
+            ->when($request->filled('cliente'), fn ($q) => $q->where('cliente', 'LIKE', "%{$cliente}%"))
+            ->when($request->filled('numCuenta'), fn ($q) => $q->where('cuenta', $numCuenta))
+            ->when($request->filled('calle'), fn ($q) => $q->where('calle', 'LIKE', "%{$calle}%"))
+            ->when($request->filled('colonia'), fn ($q) => $q->where('colonia', 'LIKE', "%{$colonia}%"));
 
         $data = $query->get();
 

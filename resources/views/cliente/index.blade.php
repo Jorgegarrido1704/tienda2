@@ -18,13 +18,23 @@
         <div class="col-md-12">
             <h2 class="text-center mb-4">Clientes registrados</h2>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-3">
             <label>Cliente</label>
             <input type="text" id="cliente" name="cliente" class="form-control" onchange="informacionClientes()">
         </div>
-        <div class="col-md-6">
+        <div class="col-md-3">
             <label>Numero de cuenta</label>
             <input type="text" id="numCuenta" name="numCuenta" class="form-control" onchange="informacionClientes()">
+        </div>
+        <div class="col-md-3">
+            <label>Calle</label>
+            <input type="text" id="calleCliente" name="calleCliente" class="form-control"
+                onchange="informacionClientes()">
+        </div>
+        <div class="col-md-3">
+            <label>Colonia</label>
+            <input type="text" id="coloniaCliente" name="coloniaCliente" class="form-control"
+                onchange="informacionClientes()">
         </div>
     </div>
     <div class="row">
