@@ -4,8 +4,11 @@
 
 namespace App\Services;
 
+use App\Mail\RespaldoBaseDatos;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use ZipArchive;
 
 class BackupService
 {
@@ -18,20 +21,76 @@ class BackupService
             mkdir($backupDir, 0755, true);
         }
 
-        $fileName = $motivo.'_'.$database.'_'.now()->format('Y-m-d_H-i-s').'.sql';
-        $filePath = $backupDir.DIRECTORY_SEPARATOR.$fileName;
+        $baseName = $motivo.'_'.$database.'_'.now()->format('Y-m-d_H-i-s');
+        $sqlPath = $backupDir.DIRECTORY_SEPARATOR.$baseName.'.sql';
+        $zipPath = $backupDir.DIRECTORY_SEPARATOR.$baseName.'.zip';
 
         try {
-            $sql = $this->generarDump($database);
-            file_put_contents($filePath, $sql);
+            if (file_put_contents($sqlPath, $this->generarDump($database)) === false) {
+                throw new \RuntimeException('No se pudo escribir el archivo SQL.');
+            }
 
-            Log::info("Respaldo de BD generado correctamente: {$fileName}");
+            $this->comprimir($sqlPath, $zipPath);
+
+            Log::info("Respaldo de BD generado correctamente: {$baseName}.zip");
 
             $this->limpiarRespaldosViejos($backupDir);
+        } catch (\Throwable $e) {
+            Log::error('Error generando respaldo de BD: '.$e->getMessage());
+
+            return false;
+        } finally {
+            // El .sql sin comprimir ya no se necesita
+            if (file_exists($sqlPath)) {
+                @unlink($sqlPath);
+            }
+        }
+
+        return $this->enviarPorCorreo($zipPath, $motivo);
+    }
+
+    private function comprimir(string $sqlPath, string $zipPath): void
+    {
+        $zip = new ZipArchive;
+
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('No se pudo crear el archivo ZIP.');
+        }
+
+        $nombre = basename($sqlPath);
+        $zip->addFile($sqlPath, $nombre);
+
+        $password = config('respaldo.password');
+
+        if ($password && ! $zip->setEncryptionName($nombre, ZipArchive::EM_AES_256, $password)) {
+            $zip->close();
+            @unlink($zipPath);
+
+            throw new \RuntimeException('No se pudo cifrar el ZIP.');
+        }
+
+        if (! $zip->close()) {
+            throw new \RuntimeException('No se pudo guardar el archivo ZIP.');
+        }
+    }
+
+    private function enviarPorCorreo(string $zipPath, string $motivo): bool
+    {
+        $destino = config('respaldo.correo');
+
+        if (! $destino) {
+            Log::warning('Respaldo no enviado: falta BACKUP_EMAIL en el .env');
+
+            return false;
+        }
+
+        try {
+            Mail::to($destino)->send(new RespaldoBaseDatos($zipPath, $motivo));
+            Log::info("Respaldo enviado a {$destino}");
 
             return true;
         } catch (\Throwable $e) {
-            Log::error('Error generando respaldo de BD: '.$e->getMessage());
+            Log::error('Error enviando respaldo por correo: '.$e->getMessage());
 
             return false;
         }
@@ -94,7 +153,7 @@ class BackupService
 
     private function limpiarRespaldosViejos(string $backupDir, int $maxArchivos = 20): void
     {
-        $archivos = glob($backupDir.DIRECTORY_SEPARATOR.'*.sql');
+        $archivos = glob($backupDir.DIRECTORY_SEPARATOR.'*.zip');
 
         if (count($archivos) <= $maxArchivos) {
             return;
