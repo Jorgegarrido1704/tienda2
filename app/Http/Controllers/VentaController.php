@@ -214,7 +214,7 @@ class VentaController extends Controller
                     ->limit(1),
             ])
             ->when($request->filled('cliente'), fn ($q) => $q->where('cliente', 'LIKE', "%{$cliente}%"))
-            ->when($request->filled('numCuenta'), fn ($q) => $q->where('cuenta', $numCuenta))
+            ->when($request->filled('numCuenta'), fn ($q) => $q->where('cuenta', 'LIKE', "%{$numCuenta}%"))
             ->when($request->filled('calle'), fn ($q) => $q->where('calle', 'LIKE', "%{$calle}%"))
             ->when($request->filled('colonia'), fn ($q) => $q->where('colonia', 'LIKE', "%{$colonia}%"));
 
