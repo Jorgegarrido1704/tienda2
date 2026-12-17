@@ -215,8 +215,8 @@ class VentaController extends Controller
             ])
             ->when($request->filled('cliente'), fn ($q) => $q->where('cliente', 'LIKE', "%{$cliente}%"))
             ->when($request->filled('numCuenta'), fn ($q) => $q->where('cuenta', 'LIKE', "%{$numCuenta}%"))
-            ->when($request->filled('calle'), fn ($q) => $q->where('calle', 'LIKE', "%{$calle}%"))
-            ->when($request->filled('colonia'), fn ($q) => $q->where('colonia', 'LIKE', "%{$colonia}%"));
+            ->when($request->filled('calle'), fn ($q) => $q->where('domcli', 'LIKE', "%{$calle}%"))
+            ->when($request->filled('colonia'), fn ($q) => $q->where('col', 'LIKE', "%{$colonia}%"));
 
         $data = $query->get();
 
